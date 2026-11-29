@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Minecraft Rail · Ticket Booth</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', 'Courier New', monospace;
+      background: #2b1b0e;
+      background-image: 
+        linear-gradient(45deg, #3e2b1a 10%, transparent 10%),
+        linear-gradient(-45deg, #3e2b1a 10%, transparent 10%);
+      background-size: 60px 60px;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      image-rendering: pixelated;
+    }
+
+    /* main minecraft-style card */
+    .ticket-machine {
+      max-width: 720px;
+      width: 100%;
+      background: #8b6b4b;
+      background: linear-gradient(145deg, #9c7b5b, #6d4f36);
+      padding: 28px 24px 32px;
+      border-radius: 0 0 24px 24px;
+      border: 6px solid #4d3a28;
+      border-top: 10px solid #b89b7a;
+      box-shadow: 
+        0 12px 0 #3e2a1c,
+        0 20px 30px rgba(0, 0, 0, 0.7),
+        inset 0 0 0 4px #d4b48c,
+        inset 0 0 20px #4a3622;
+      position: relative;
+    }
+
+    /* decorative "screen" area */
+    .screen {
+      background: #2e2218;
+      border: 6px solid #4f3e2e;
+      border-radius: 12px;
+      padding: 20px 18px 24px;
+      box-shadow: inset 0 0 18px #0f0b07, 0 6px 0 #2d1e13;
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      font-size: 2.2rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      font-weight: 800;
+      text-align: center;
+      color: #f7e9c3;
+      text-shadow: 
+        4px 4px 0 #6b4e2e,
+        6px 6px 0 #2e1e0f;
+      margin-top: -6px;
+      margin-bottom: 6px;
+      font-family: 'Courier New', monospace;
+      word-break: break-word;
+    }
+
+    .subhead {
+      text-align: center;
+      color: #bc9f7a;
+      text-shadow: 2px 2px 0 #1a130c;
+      font-size: 1rem;
+      letter-spacing: 2px;
+      margin-bottom: 18px;
+      font-weight: 600;
+      border-bottom: 2px dashed #6a4f34;
+      padding-bottom: 10px;
+    }
+
+    /* form / selection area */
+    .destination-label {
+      display: block;
+      color: #ebd8b0;
+      font-weight: 700;
+      font-size: 1.1rem;
+      text-shadow: 2px 2px 0 #3d2c1b;
+      margin-bottom: 10px;
+      letter-spacing: 1px;
+    }
+
+    .station-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 24px;
+      justify-content: center;
+    }
+
+    .station-option {
+      background: #4e3a27;
+      border: 3px solid #7a5f44;
+      border-radius: 30px;
+      padding: 8px 16px;
+      color: #f2e1c1;
+      font-weight: 700;
+      font-size: 0.95rem;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      transition: 0.1s ease;
+      box-shadow: 0 5px 0 #2c1f13, inset 0 2px 4px #b3926a;
+      text-shadow: 1px 1px 0 #2b1e0e;
+      user-select: none;
+      flex: 0 1 auto;
+    }
+
+    .station-option:hover {
+      background: #6b5138;
+      border-color: #bb9c77;
+      transform: scale(1.02);
+    }
+
+    .station-option.selected {
+      background: #e6c281;
+      color: #2a1c0e;
+      border-color: #ffecb3;
+      box-shadow: 0 0 0 4px #ffd966, 0 5px 0 #5f4a2e;
+      text-shadow: none;
+      font-weight: 900;
+      transform: scale(1.03);
+    }
+
+    /* action row */
+    .purchase-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      margin: 12px 0 18px;
+    }
+
+    .minecraft-btn {
+      background: #6f9e4f;
+      background: linear-gradient(145deg, #7fb55c, #4f7632);
+      border: none;
+      border-bottom: 7px solid #2f4d1e;
+      color: #f9ffe0;
+      font-weight: 800;
+      font-size: 1.3rem;
+      padding: 12px 28px;
+      border-radius: 60px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      text-shadow: 3px 3px 0 #1f3a10;
+      box-shadow: 0 7px 0 #2f4d1e, 0 10px 18px black;
+      cursor: pointer;
+      transition: 0.07s linear;
+      font-family: 'Courier New', monospace;
+      width: fit-content;
+      margin: 0 auto;
+      display: inline-block;
+      transform: translateY(0);
+    }
+
+    .minecraft-btn:active {
+      transform: translateY(5px);
+      box-shadow: 0 2px 0 #2f4d1e, 0 7px 12px black;
+      border-bottom-width: 2px;
+    }
+
+    .minecraft-btn:disabled {
+      opacity: 0.6;
+      filter: grayscale(0.6);
+      transform: translateY(4px);
+      box-shadow: 0 3px 0 #2f4d1e;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+
+    /* ticket result */
+    .ticket-area {
+      background: #2e2218;
+      border: 4px solid #7e6349;
+      border-radius: 12px;
+      padding: 20px 18px;
+      box-shadow: inset 0 0 0 3px #4e3a28, 0 8px 0 #1d140d;
+      margin-top: 12px;
+    }
+
+    .ticket-code-label {
+      color: #e3cd9b;
+      font-weight: 700;
+      font-size: 0.9rem;
+      letter-spacing: 2px;
+      text-align: center;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+    }
+
+    .ticket-code {
+      background: #1f160e;
+      border: 3px dashed #b6975e;
+      border-radius: 10px;
+      padding: 16px 8px;
+      font-family: 'Courier New', monospace;
+      font-size: 2rem;
+      font-weight: 900;
+      letter-spacing: 8px;
+      text-align: center;
+      color: #ffdd99;
+      text-shadow: 0 0 8px #bb9900, 3px 3px 0 #443311;
+      word-break: break-word;
+      box-shadow: inset 0 0 15px #0a0704;
+      margin: 12px 0 10px;
+    }
+
+    .ticket-destination {
+      color: #d9c294;
+      text-align: center;
+      font-size: 1.2rem;
+      font-weight: 600;
+      background: #3e2e1e;
+      padding: 6px 12px;
+      border-radius: 30px;
+      display: inline-block;
+      margin: 0 auto 10px;
+      border: 2px solid #a5845a;
+      letter-spacing: 1px;
+    }
+
+    .ticket-meta {
+      display: flex;
+      justify-content: space-between;
+      color: #bda87e;
+      font-size: 0.8rem;
+      margin-top: 12px;
+      border-top: 2px solid #5c4730;
+      padding-top: 10px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+
+    .placeholder-ticket {
+      text-align: center;
+      color: #8e7a5c;
+      font-style: italic;
+      padding: 20px 0;
+      font-size: 1rem;
+      text-shadow: 1px 1px 0 #1b130c;
+    }
+
+    .error-msg {
+      color: #f7b77a;
+      text-align: center;
+      margin: 6px 0;
+      font-size: 0.9rem;
+      font-weight: 600;
+      background: #3a2211;
+      padding: 5px;
+      border-radius: 20px;
+      border-left: 6px solid #b55a2b;
+    }
+
+    .emerald-icon {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      background: #2ecc71;
+      box-shadow: 0 0 0 2px #1e8f4a, 0 2px 0 #0f4d27;
+      margin-right: 8px;
+      vertical-align: middle;
+      transform: rotate(45deg);
+    }
+
+    /* footer */
+    .footer-note {
+      text-align: center;
+      margin-top: 16px;
+      color: #b5956c;
+      font-size: 0.75rem;
+      text-shadow: 2px 2px 0 #2d1f12;
+      letter-spacing: 1px;
+    }
+  </style>
+</head>
+<body>
+  <div class="ticket-machine">
+    <div class="screen">
+      <h1>⛏️ MINECART</h1>
+      <div class="subhead">⚡ RAIL TICKET DISPENSER ⚡</div>
+
+      <span class="destination-label"><span class="emerald-icon"></span>SELECT DESTINATION</span>
+      
+      <!-- station options -->
+      <div class="station-grid" id="stationGrid">
+        <div class="station-option" data-station="Town Hall">Town Hall</div>
+        <div class="station-option" data-station="Central">Central</div>
+        <div class="station-option" data-station="Newstone Bay">Newstone Bay</div>
+        <div class="station-option" data-station="Docksville">Docksville</div>
+        <div class="station-option" data-station="Sprucewood Valley">Sprucewood Valley</div>
+        <div class="station-option" data-station="North Harbour">North Harbour</div>
+      </div>
+
+      <!-- purchase button -->
+      <div class="purchase-row">
+        <button class="minecraft-btn" id="purchaseBtn">🎫 GET TICKET</button>
+      </div>
+
+      <!-- ticket display -->
+      <div class="ticket-area" id="ticketArea">
+        <div class="placeholder-ticket">⛏️ click a station then "GET TICKET"</div>
+      </div>
+      <div id="errorMessage" class="error-msg" style="display: none;"></div>
+    </div>
+    <div class="footer-note">⛏️ minecart rails · no refunds · fake ticket</div>
+  </div>
+
+  <script>
+    (function() {
+      const stationGrid = document.getElementById('stationGrid');
+      const stationOptions = document.querySelectorAll('.station-option');
+      const purchaseBtn = document.getElementById('purchaseBtn');
+      const ticketArea = document.getElementById('ticketArea');
+      const errorMessage = document.getElementById('errorMessage');
+
+      let selectedStation = null;
+
+      // Helper: generate a random ticket code (Minecraft style)
+      function generateTicketCode() {
+        const letters = 'ABCDEFGHJKLMNPQRSTUVWXYZ';   // no I, O to avoid confusion
+        const numbers = '23456789';
+        const allChars = letters + numbers;
+
+        // pattern: XXX-XXX-XXX (3 groups)
+        const segment = () => {
+          let result = '';
+          for (let i = 0; i < 3; i++) {
+            result += allChars.charAt(Math.floor(Math.random() * allChars.length));
+          }
+          return result;
+        };
+
+        return `${segment()}-${segment()}-${segment()}`;
+      }
+
+      // Clear the selected state from all station options
+      function clearSelectedStation() {
+        stationOptions.forEach(opt => opt.classList.remove('selected'));
+      }
+
+      // Show error briefly
+      function showError(msg) {
+        errorMessage.textContent = msg;
+        errorMessage.style.display = 'block';
+        // auto-hide after 2.5 seconds
+        if (window.errorTimeout) clearTimeout(window.errorTimeout);
+        window.errorTimeout = setTimeout(() => {
+          errorMessage.style.display = 'none';
+        }, 2500);
+      }
+
+      // Render the generated ticket into the ticket area
+      function renderTicket(stationName, code) {
+        // Format a timestamp (fake, just for atmosphere)
+        const now = new Date();
+        const dateStr = now.toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: '2-digit' });
+        const timeStr = now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+
+        const ticketHTML = `
+          <div class="ticket-code-label">🎫 YOUR TICKET CODE</div>
+          <div class="ticket-code">${code}</div>
+          <div style="text-align: center;">
+            <span class="ticket-destination">⛏️ ${stationName}</span>
+          </div>
+          <div class="ticket-meta">
+            <span>🌿 MINECART RAIL</span>
+            <span>${dateStr} ${timeStr}</span>
+          </div>
+          <div style="text-align: center; color: #9e8b6b; font-size: 0.7rem; margin-top: 10px; letter-spacing: 1px;">
+            🚂 SHOW THIS CODE AT THE GATE
+          </div>
+        `;
+        ticketArea.innerHTML = ticketHTML;
+      }
+
+      // Reset ticket area to placeholder (when no station selected)
+      function resetTicketPlaceholder() {
+        ticketArea.innerHTML = `<div class="placeholder-ticket">⛏️ click a station then "GET TICKET"</div>`;
+      }
+
+      // Event listeners for station selection
+      stationOptions.forEach(option => {
+        option.addEventListener('click', function() {
+          // remove selected from all
+          clearSelectedStation();
+          // add selected to clicked
+          this.classList.add('selected');
+          // store selected station
+          selectedStation = this.dataset.station;
+
+          // optional: remove error if visible
+          errorMessage.style.display = 'none';
+        });
+      });
+
+      // Purchase / get ticket action
+      purchaseBtn.addEventListener('click', function() {
+        // validation: check if station selected
+        if (!selectedStation) {
+          showError('⛔ Please select a destination first!');
+          return;
+        }
+
+        // generate code
+        const code = generateTicketCode();
+        // render ticket
+        renderTicket(selectedStation, code);
+
+        // clear any error
+        errorMessage.style.display = 'none';
+
+        // (optional) small animation: button pulse
+        purchaseBtn.style.transform = 'scale(0.98)';
+        setTimeout(() => { purchaseBtn.style.transform = ''; }, 100);
+      });
+
+      // initial state: no station selected, placeholder visible
+      // (already set in HTML, but for safety)
+      resetTicketPlaceholder();
+
+      // if user clicks anywhere else we keep selection (no extra behaviour)
+      // Optional: double-click on ticket area does nothing.
+    })();
+  </script>
+</body>
+</html>
