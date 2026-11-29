@@ -134,6 +134,28 @@
       transform: scale(1.03);
     }
 
+    /* special mooshroom styling — a cute pinkish tint */
+    .station-option[data-station="Mooshroom"] {
+      background: #8e3b3b;
+      border-color: #d98a8a;
+      color: #ffe0e0;
+      text-shadow: 1px 1px 0 #5c1f1f;
+      box-shadow: 0 5px 0 #4a1c1c, inset 0 2px 4px #e6a0a0;
+    }
+
+    .station-option[data-station="Mooshroom"]:hover {
+      background: #b14d4d;
+      border-color: #ffb3b3;
+    }
+
+    .station-option[data-station="Mooshroom"].selected {
+      background: #ff9d9d;
+      color: #3b0f0f;
+      border-color: #ffe0e0;
+      box-shadow: 0 0 0 4px #ff6b6b, 0 5px 0 #7a2b2b;
+      text-shadow: none;
+    }
+
     /* action row */
     .purchase-row {
       display: flex;
@@ -304,6 +326,7 @@
         <div class="station-option" data-station="Docksville">Docksville</div>
         <div class="station-option" data-station="Sprucewood Valley">Sprucewood Valley</div>
         <div class="station-option" data-station="North Harbour">North Harbour</div>
+        <div class="station-option" data-station="Mooshroom">🍄 Mooshroom</div>
       </div>
 
       <!-- purchase button -->
@@ -371,11 +394,14 @@
         const dateStr = now.toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: '2-digit' });
         const timeStr = now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
 
+        // little emoji flair for Mooshroom
+        const stationEmoji = stationName === 'Mooshroom' ? '🍄' : '⛏️';
+
         const ticketHTML = `
           <div class="ticket-code-label">🎫 YOUR TICKET CODE</div>
           <div class="ticket-code">${code}</div>
           <div style="text-align: center;">
-            <span class="ticket-destination">⛏️ ${stationName}</span>
+            <span class="ticket-destination">${stationEmoji} ${stationName}</span>
           </div>
           <div class="ticket-meta">
             <span>🌿 MINECART RAIL</span>
